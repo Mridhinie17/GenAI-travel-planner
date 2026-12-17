@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travel Planner PRO — Intelligent Indian Itinerary Atelier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body data-pref="cultural">
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-kicker">INDIAN TRAVEL ATELIER</span>
+        <h1 class="brand-title">Travel Planner <span class="brand-pro">PRO</span></h1>
+      </div>
+      <div class="header-meta">
+        <span id="datasetBadge" class="meta-pill">Loading datasets...</span>
+        <a id="headerPdfBtn" class="btn-outline hidden" href="#" download>
+          Download PDF Guide
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-shell">
+    <!-- Planning Studio -->
+    <section class="studio-section" aria-label="Trip configuration">
+      <div class="studio-intro">
+        <div>
+          <p class="eyebrow">CURATE YOUR JOURNEY</p>
+          <h2 class="section-heading">Bespoke itineraries grounded in real Indian hospitality data.</h2>
+        </div>
+        <p class="studio-sub">
+          Combines verified hotels, Swiggy dining, domestic flights, OpenTripMap landmarks, live weather, and tailored outfits.
+        </p>
+      </div>
+
+      <form id="plannerForm" class="planner-grid" novalidate>
+        <!-- Left: Trip Basics & Preference -->
+        <div class="panel panel-basics">
+          <div class="panel-header">
+            <h3>Trip Basics</h3>
+            <span id="durationBadge" class="soft-tag">3 nights • 4 days</span>
+          </div>
+
+          <div class="route-row">
+            <div class="field">
+              <label class="field-pill" for="departureInput">Departure City</label>
+              <input
+                id="departureInput"
+                name="departure"
+                type="text"
+                list="originCities"
+                value="Mumbai"
+                placeholder="e.g. Mumbai"
+                required
+              />
+              <datalist id="originCities"></datalist>
+            </div>
+
+            <button
+              type="button"
+              id="swapCitiesBtn"
+              class="swap-btn"
+              title="Swap departure and destination"
+              aria-label="Swap departure and destination"
+            >
+              ⇄
+            </button>
+
+            <div class="field">
+              <label class="field-pill" for="destinationInput">Destination City</label>
+              <input
+                id="destinationInput"
+                name="destination"
+                type="text"
+                list="destCities"
+                value="Mysore"
+                placeholder="e.g. Mysore, Jaipur, Goa"
+                required
+              />
+              <datalist id="destCities"></datalist>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="field">
+              <label class="field-pill" for="travelersInput">Travelers</label>
+              <input
+                id="travelersInput"
+                name="travelers"
+                type="number"
+                min="1"
+                max="15"
+                value="2"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label class="field-pill" for="budgetInput">Total Budget (Rs.)</label>
+              <input
+                id="budgetInput"
+                name="budget"
+                type="number"
+                min="1000"
+                step="500"
+                value="60000"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="field">
+              <label class="field-pill" for="startDateInput">Start Date</label>
+              <input id="startDateInput" name="start_date" type="date" value="2026-04-04" required />
+            </div>
+
+            <div class="field">
+              <label class="field-pill" for="endDateInput">End Date</label>
+              <input id="endDateInput" name="end_date" type="date" value="2026-04-07" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-pill">Trip Preference</span>
+            <div class="pref-group" role="radiogroup" aria-label="Trip Preference">
+              <button type="button" class="pref-chip" data-value="foodie">
+                <span class="pref-dot dot-foodie"></span>Foodie
+              </button>
+              <button type="button" class="pref-chip active" data-value="cultural">
+                <span class="pref-dot dot-cultural"></span>Cultural
+              </button>
+              <button type="button" class="pref-chip" data-value="adventure">
+                <span class="pref-dot dot-adventure"></span>Adventure
+              </button>
+              <button type="button" class="pref-chip" data-value="relaxation">
+                <span class="pref-dot dot-relaxation"></span>Relaxation
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Traveler Profiles & Live Budget Preview -->
+        <div class="panel panel-profiles">
+          <div class="panel-header">
+            <div>
+              <h3>Traveler Profiles</h3>
+              <p class="panel-note">Used to tailor daily weather-aware outfits for each guest</p>
+            </div>
+            <button type="button" id="addTravelerBtn" class="btn-ghost">+ Add Guest</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="profiles-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Age</th>
+                  <th>Gender</th>
+                  <th>Wardrobe Style</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="profilesBody"></tbody>
+            </table>
+          </div>
+
+          <div class="tier-preview" id="tierPreview">
+            <div class="tier-row">
+              <span class="tier-label">Estimated Daily Pace</span>
+              <span id="tierName" class="tier-badge">Luxury/Premium</span>
+            </div>
+            <p id="tierBreakdown" class="tier-sub">
+              Rs.10,000 / person / day — High-end dining, private tours, and premium experiences
+            </p>
+          </div>
+        </div>
+
+        <!-- Full-width Primary CTA & Live Progress -->
+        <div class="cta-bar">
+          <button type="submit" id="generateBtn" class="btn-primary">
+            GENERATE MY PERSONALISED PLAN
+          </button>
+
+          <div id="statusDrawer" class="status-drawer hidden" aria-live="polite">
+            <div class="status-top">
+              <span id="statusText">Initializing planner...</span>
+              <span id="statusPct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Onboarding Empty State (Replaced once a plan is generated) -->
+    <section id="emptyState" class="empty-state">
+      <div class="empty-item">
+        <span class="empty-num">01</span>
+        <h4>Grounded Local Data</h4>
+        <p>Queries 148k+ Swiggy listings, 11.8k+ hotels, and 10.6k+ flight fares before prompting the LLM.</p>
+      </div>
+      <div class="empty-item">
+        <span class="empty-num">02</span>
+        <h4>City-Core Landmarks</h4>
+        <p>Geocodes via OpenStreetMap Nominatim with an 8 km radius and junk-POI filtering for real places.</p>
+      </div>
+      <div class="empty-item">
+        <span class="empty-num">03</span>
+        <h4>Editorial PDF Dossier</h4>
+        <p>Compiles a color-coded multi-page itinerary, budget table, and Google Maps links ready to download.</p>
+      </div>
+    </section>
+
+    <!-- Generated Results Dossier -->
+    <section id="resultsSection" class="results-section hidden" aria-label="Generated Travel Dossier">
+      <!-- Navy Masthead Banner (Echoes PDF Cover) -->
+      <div class="dossier-banner">
+        <div class="banner-main">
+          <span id="resPrefBadge" class="banner-pref-badge">TRIP STYLE: CULTURAL</span>
+          <h2 id="resRouteTitle" class="banner-title">Mumbai → Mysore</h2>
+          <p id="resTripMeta" class="banner-meta">04-04-2026 to 07-04-2026 • 2 Travelers • Budget Rs.60,000</p>
+        </div>
+
+        <div class="banner-weather" id="resWeatherCard">
+          <span class="weather-kicker">LIVE WEATHER</span>
+          <div class="weather-temp" id="resWeatherTemp">27°C</div>
+          <div class="weather-desc" id="resWeatherDesc">Partly Cloudy</div>
+          <div class="weather-extra" id="resWeatherExtra">Humidity 30% • Wind 14 km/h</div>
+        </div>
+
+        <div class="banner-actions">
+          <a id="downloadPdfBtn" class="btn-gold" href="#" download>
+            Download PDF Travel Guide
+          </a>
+          <span id="resElapsedMeta" class="elapsed-note">Generated in 0.0s</span>
+        </div>
+      </div>
+
+      <!-- Quick Jump Bar -->
+      <nav class="dossier-nav" aria-label="Itinerary sections">
+        <a href="#transitStayBand">Flights & Stays</a>
+        <a href="#placesDiningBand">Places & Dining</a>
+        <a href="#itineraryBand">Day-Wise Itinerary</a>
+        <a href="#budgetBand">Budget Breakdown</a>
+      </nav>
+
+      <!-- Band 1: Flights & Hotels -->
+      <div id="transitStayBand" class="split-band">
+        <article class="dossier-block">
+          <div class="block-bar bar-navy">
+            <h3>Flights & Transit</h3>
+            <span id="flightsMatchBadge" class="bar-badge">0 matches</span>
+          </div>
+          <div id="flightsBody" class="block-body"></div>
+        </article>
+
+        <article class="dossier-block">
+          <div class="block-bar bar-gold">
+            <h3>Recommended Hotels</h3>
+            <span id="hotelsMatchBadge" class="bar-badge">0 matches</span>
+          </div>
+          <div id="hotelsBody" class="block-body"></div>
+        </article>
+      </div>
+
+      <!-- Band 2: Places & Restaurants Explorer -->
+      <section id="placesDiningBand" class="explorer-band">
+        <div class="explorer-header">
+          <div>
+            <p class="eyebrow">CURATED DISCOVERY</p>
+            <h3 class="band-title">Attractions & Local Dining</h3>
+          </div>
+          <div class="tab-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="places" role="tab" aria-selected="true">
+              Places to Visit <span id="placesCountPill" class="count-pill">0</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="restaurants" role="tab" aria-selected="false">
+              Restaurants <span id="restsCountPill" class="count-pill">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="placesPanel" class="discovery-grid"></div>
+        <div id="restaurantsPanel" class="discovery-grid hidden"></div>
+      </section>
+
+      <!-- Band 3: Day-Wise Itinerary + Outfit Guide -->
+      <section id="itineraryBand" class="itinerary-band">
+        <div class="band-header-row">
+          <div>
+            <p class="eyebrow">DAY-BY-DAY SCHEDULE</p>
+            <h3 class="band-title">Itinerary & Weather-Aware Outfits</h3>
+          </div>
+          <button type="button" id="toggleRawBtn" class="btn-ghost">View Raw Text</button>
+        </div>
+
+        <div id="itineraryDaysContainer" class="days-stack"></div>
+        <pre id="itineraryRawPre" class="raw-itinerary hidden"></pre>
+      </section>
+
+      <!-- Band 4: Deterministic Budget Breakdown -->
+      <section id="budgetBand" class="budget-band">
+        <div class="band-header-row">
+          <div>
+            <p class="eyebrow">FINANCIAL OVERVIEW</p>
+            <h3 class="band-title">Deterministic Budget Breakdown</h3>
+          </div>
+          <div id="budgetStatusPill" class="budget-status-pill">Within Budget</div>
+        </div>
+
+        <div class="budget-table-wrap">
+          <table class="budget-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Category</th>
+                <th>Details</th>
+                <th class="num">Cost (Rs.)</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="budgetTableBody"></tbody>
+            <tfoot id="budgetTableFoot"></tfoot>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Travel Planner PRO • Grounded in 170,951 hospitality & flight records</span>
+      <span>Powered by Groq, OpenTripMap, Nominatim, wttr.in & FPDF2</span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
